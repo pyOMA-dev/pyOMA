@@ -9,6 +9,7 @@ Post-processing
    :template: custom-module-template.rst
    
    PlotMSH
+   ModeShapeBase
    PlotMSHpv
    PostProcessingTools
    StabilDiagram

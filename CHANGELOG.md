@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - `scripts/converters/gantner_converter.py`: convert Gantner Instruments UDBF
   `.dat` / `.dat.bz2` files to pyOMA-loadable `.npz` files.
+- API documentation page for `ModeShapeBase`.
 
 ## [1.1.0] - 2026-08-03
 
