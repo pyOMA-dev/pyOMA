@@ -423,7 +423,7 @@ class SSIDataMC(ModalBase):
         eigvals, eigvecs_r = np.linalg.eig(A)
         Phi = C.dot(eigvecs_r)
 
-        conj_indices = self.remove_conjugates(eigvals, eigvecs_r, inds_only=True)
+        conj_indices = self._sorted_conj_indices(eigvals, eigvecs_r)
         for i, ind in enumerate(conj_indices):
 
             lambda_i = eigvals[ind]
@@ -449,8 +449,13 @@ class SSIDataMC(ModalBase):
             mode_shapes[:mode_shape_i.shape[0], i] = mode_shape_i
             eigenvalues[i] = lambda_i
 
-        argsort = np.argsort(modal_frequencies)
-        return modal_frequencies[argsort], modal_damping[argsort], mode_shapes[:, argsort], eigenvalues[argsort],
+        return modal_frequencies, modal_damping, mode_shapes, eigenvalues,
+
+    def _sorted_conj_indices(self, eigvals, eigvecs_r):
+        '''Physical pole indices in ascending frequency, i.e. the slot order of all modal results.'''
+        conj_indices = self.remove_conjugates(eigvals, eigvecs_r, inds_only=True)
+        # |ln(lambda)| is proportional to the (undamped) modal frequency
+        return [conj_indices[i] for i in np.argsort(np.abs(np.log(eigvals[conj_indices])), kind='stable')]
 
     @staticmethod
     def _solve_kalman_gain(CPCR, APCS):
@@ -506,11 +511,12 @@ class SSIDataMC(ModalBase):
         -------
             sig_synth: numpy.ndarray, shape (num_analised_channels, j, order // 2)
                 Array holding the modally decomposed input signals for
-                each channel n_l and all modes
+                each channel n_l and all modes, in the frequency-sorted slot
+                order of :meth:`modal_analysis`; unused slots are zero.
 
             modal_contributions: numpy.ndarray, shape (order, )
                 Array holding the contributions of each mode to the input
-                signals.
+                signals, in the same slot order.
         '''
 
         order = A.shape[0]
@@ -538,7 +544,7 @@ class SSIDataMC(ModalBase):
         K = self._solve_kalman_gain(CPCR, APCS)
 
         eigvals, eigvecs_r = np.linalg.eig(A)
-        conj_indices = self.remove_conjugates(eigvals, eigvecs_r, inds_only=True)
+        conj_indices = self._sorted_conj_indices(eigvals, eigvecs_r)
 
         A_0 = np.diag(eigvals)
         C_0 = C @ eigvecs_r
@@ -583,7 +589,7 @@ class SSIDataMC(ModalBase):
         modal_contributions[:] = np.mean(Sigma_data_synth / np.sqrt(Sigma_data * Sigma_synth)[:, np.newaxis], axis=0)
 
         self._sig_synth = sig_synth
-        self._modal_conributions = modal_contributions
+        self._modal_contributions = modal_contributions
 
         return sig_synth, modal_contributions
 
@@ -1032,13 +1038,16 @@ class SSIDataCV(SSIDataMC):
 
         Returns
         -------
-            sig_synth: numpy.ndarray, shape (num_analised_channels, j, order // 2)
-                Array holding the modally decomposed input signals for
-                each channel n_l and all modes
+            sig_synth: list of numpy.ndarray, shape (num_analised_channels, N_b, order // 2)
+                Modally decomposed input signals for each channel n_l and all
+                modes, one array per validation block in ascending block order.
+                Modes are in the frequency-sorted slot order of
+                :meth:`modal_analysis`; unused slots are zero.
 
             modal_contributions: numpy.ndarray, shape (order, )
                 Array holding the contributions of each mode to the input
-                signals.
+                signals, averaged over the validation blocks, in the same
+                slot order.
         '''
 
         order = A.shape[0]
@@ -1081,7 +1090,7 @@ class SSIDataCV(SSIDataMC):
         K = self._solve_kalman_gain(CPCR, APCS)
 
         eigvals, eigvecs_r = np.linalg.eig(A)
-        conj_indices = self.remove_conjugates(eigvals, eigvecs_r, inds_only=True)
+        conj_indices = self._sorted_conj_indices(eigvals, eigvecs_r)
 
         C_0 = C @ eigvecs_r
         K_0 = np.linalg.solve(eigvecs_r, K)
@@ -1104,6 +1113,7 @@ class SSIDataCV(SSIDataMC):
 
         self._sig_synth = all_sig_synth
         self._modal_contributions = modal_contributions
+        self._validation_blocks = np.sort(validation_blocks)
 
         return all_sig_synth, modal_contributions
 
@@ -1124,7 +1134,8 @@ def plot_sig_synth(modal_data, modelist=None, channel_inds=None, ref_channel_ind
         N = N_b * num_blocks
         N_0_offset = total_time_steps - q - p - N
         # N_offset = N_b // 15
-        block_starts = i_block * N_b + N_0_offset + p + q
+        # i_block indexes the synthesized blocks, which are stored in ascending block order
+        block_starts = modal_data._validation_blocks[i_block] * N_b + N_0_offset + p + q
         t = prep_signals.t[block_starts:block_starts + N_b]
 
         signals = prep_signals.signals.T[:, block_starts:block_starts + N_b]

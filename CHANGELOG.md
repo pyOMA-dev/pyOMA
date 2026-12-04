@@ -14,6 +14,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `ModeShapePlot.animate()` accepts an `interval` (frame delay in ms); the
   default is the module-level `PlotMSH.ANIMATION_INTERVAL` (50 ms).
 
+### Fixed
+
+- `SSIDataMC` / `SSIDataCV`: synthesized modal signals and modal contributions
+  were stored in eigenvalue-enumeration order, while modal frequencies,
+  damping, mode shapes and eigenvalues are sorted by frequency, so slot `i`
+  of `modal_contributions` / `synthesize_signals()` generally belonged to a
+  different mode. All outputs now share one frequency-sorted pole order
+  (unused slots stay zero/NaN, output shapes are unchanged). Modal
+  contributions computed before this fix (e.g. in saved states) are permuted
+  and need regeneration.
+- `plot_sig_synth`: works for `SSIDataMC` (the contributions attribute was
+  misspelt) and, for `SSIDataCV`, uses the time axis of the actually
+  synthesized validation block (`i_block` indexes the synthesized blocks in
+  ascending block order).
+
 ## [1.1.0] - 2026-08-03
 
 ### Added

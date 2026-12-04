@@ -141,6 +141,86 @@ class TestSSIData:
         assert obj.modal_frequencies.shape[0] == modal_data_ssi_data.max_model_order
 
 
+# ── SSIDataMC / SSIDataCV synthesis ordering ─────────────────────────────────
+
+ORD_FS, ORD_FREQS, ORD_ZETA = 100, [20., 5., 12.], 0.01
+
+
+@pytest.fixture(scope='module')
+def ordering_system():
+    """Known 3-mode state-space model whose block-diagonal A enumerates its poles as 20, 5, 12 Hz."""
+    import scipy.linalg
+    from pyOMA.core.PreProcessingTools import PreProcessSignals
+    blocks = []
+    for f in ORD_FREQS:
+        lam = np.exp((-ORD_ZETA + 1j * np.sqrt(1 - ORD_ZETA ** 2)) * 2 * np.pi * f / ORD_FS)
+        blocks.append([[lam.real, -lam.imag], [lam.imag, lam.real]])
+    A = scipy.linalg.block_diag(*blocks)
+    rng = np.random.default_rng(0)
+    C = rng.standard_normal((3, 6))
+    Q, R, S = np.eye(6), 0.1 * np.eye(3), np.zeros((6, 3))
+    x, y = np.zeros(6), np.empty((8192, 3))
+    for k in range(y.shape[0]):
+        y[k] = C @ x + np.sqrt(0.1) * rng.standard_normal(3)
+        x = A @ x + rng.standard_normal(6)
+    # block permutation into ascending frequency: same system, different pole enumeration
+    P = np.kron(np.eye(3)[[1, 2, 0]], np.eye(2))
+    return (A, C, Q, R, S), (P @ A @ P.T, C @ P.T, P @ Q @ P.T, R, P @ S), \
+        PreProcessSignals(y, ORD_FS, ref_channels=[0, 1, 2])
+
+
+def _peak_freqs(sig_synth, fs):
+    spec = np.abs(np.fft.rfft(sig_synth, axis=1)).sum(axis=0)
+    return np.fft.rfftfreq(sig_synth.shape[1], 1 / fs)[np.argmax(spec, axis=0)]
+
+
+@pytest.mark.parametrize('cls_name', ['SSIDataMC', 'SSIDataCV'])
+def test_synthesized_modes_follow_frequency_sorted_slots(cls_name, ordering_system):
+    import importlib
+    ssi_mod = importlib.import_module('pyOMA.core.SSIData')
+    sys_enum, sys_sorted, prep = ordering_system
+    eig_freqs = np.abs(np.log(np.linalg.eigvals(sys_enum[0]))) * ORD_FS / 2 / np.pi
+    assert not np.all(np.diff(eig_freqs[::2]) > 0), 'test needs a nontrivial pole enumeration'
+
+    obj = getattr(ssi_mod, cls_name)(prep)
+    kwargs = {}
+    if cls_name == 'SSIDataCV':
+        obj.build_block_hankel(num_block_rows=10, num_blocks=4)
+        kwargs['validation_blocks'] = [3, 1]
+
+    f = obj.modal_analysis(*sys_enum[:2])[0][:3]
+    np.testing.assert_allclose(f, sorted(ORD_FREQS))
+
+    sig_enum, delta_enum = obj.synthesize_signals(*sys_enum, **kwargs)
+    sig_sorted, delta_sorted = obj.synthesize_signals(*sys_sorted, **kwargs)
+    np.testing.assert_allclose(delta_enum, delta_sorted, atol=1e-8)
+    if cls_name == 'SSIDataMC':
+        sig_enum, sig_sorted = [sig_enum], [sig_sorted]
+    else:
+        np.testing.assert_array_equal(obj._validation_blocks, [1, 3])
+    for se, ss in zip(sig_enum, sig_sorted):
+        np.testing.assert_allclose(se, ss, atol=1e-8 * np.abs(ss).max())
+        np.testing.assert_allclose(_peak_freqs(se, ORD_FS), f, atol=0.2)
+
+
+def test_plot_sig_synth_matches_synthesized_blocks(ordering_system):
+    from pyOMA.core.SSIData import SSIDataMC, SSIDataCV, plot_sig_synth
+    import matplotlib.pyplot as plt
+    sys_enum, _, prep = ordering_system
+    mc = SSIDataMC(prep)
+    mc.synthesize_signals(*sys_enum)
+    plot_sig_synth(mc)
+
+    obj = SSIDataCV(prep)
+    obj.build_block_hankel(num_block_rows=10, num_blocks=4)
+    obj.synthesize_signals(*sys_enum, validation_blocks=[3, 1])
+    fig1, _ = plot_sig_synth(obj, i_block=1)
+    N_b = (prep.total_time_steps - 20) // 4
+    # second synthesized block is block 3, i.e. the last of four blocks
+    assert fig1.axes[-1].lines[0].get_xdata()[0] == prep.t[prep.total_time_steps - N_b]
+    plt.close('all')
+
+
 # ── PLSCF ─────────────────────────────────────────────────────────────────────
 
 class TestPLSCF:
