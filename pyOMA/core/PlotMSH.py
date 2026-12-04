@@ -21,6 +21,9 @@ import logging
 logger = logging.getLogger(__name__)
 logger.setLevel(level=logging.INFO)
 
+# Default animation delay in milliseconds. Can be changed at runtime.
+ANIMATION_INTERVAL = 50
+
 # Matplotlib
 # check if python is running in headless mode i.e. as a server script
 # if 'DISPLAY' in os.environ:
@@ -1691,10 +1694,13 @@ class ModeShapePlot(ModeShapeBase):
         self._maybe_save_animation_frame(num)
         return list(itertools.chain.from_iterable(rets))
 
-    def animate(self):
+    def animate(self, interval=None):
         '''
         Create necessary objects to animate the currently displayed
         deformed structure.
+
+        interval is the delay between frames in milliseconds; smaller values
+        produce faster animation. If omitted, ``ANIMATION_INTERVAL`` is used.
 
         If self.save_ani_path is given, the animation will be saved to that
         folder. The **numbering** of the **files**
@@ -1707,6 +1713,9 @@ class ModeShapePlot(ModeShapeBase):
             self.stop_ani()
         self.animated = True
 
+        if interval is None:
+            interval = ANIMATION_INTERVAL
+
         c1 = self.fig.canvas.mpl_connect('motion_notify_event', self._on_move)
         c2 = self.fig.canvas.mpl_connect('button_press_event', self._button_press)
         c3 = self.fig.canvas.mpl_connect(
@@ -1718,7 +1727,7 @@ class ModeShapePlot(ModeShapeBase):
             fig=self.fig,
             func=self._animate_update_lines,
             init_func=self._animate_init_lines,
-            interval=50,
+            interval=interval,
             save_count=50,
             blit=True)
 
