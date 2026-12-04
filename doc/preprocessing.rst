@@ -36,4 +36,5 @@ Script                       Format
 ``mat_converter.py``         MATLAB ``.mat`` (via ``scipy.io``)
 ``wav_converter.py``         ``.wav`` (via ``scipy.io.wavfile``)
 ``tdms_converter.py``        National Instruments ``.tdms`` (via ``nptdms``, optional dependency)
+``gantner_converter.py``     Gantner Instruments UDBF ``.dat`` / ``.dat.bz2`` (no extra dependencies)
 ============================ ======================================

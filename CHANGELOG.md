@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+
+- `scripts/converters/gantner_converter.py`: convert Gantner Instruments UDBF
+  `.dat` / `.dat.bz2` files to pyOMA-loadable `.npz` files.
+
 ## [1.1.0] - 2026-08-03
 
 ### Added
