@@ -141,7 +141,7 @@ class TestSSIData:
         assert obj.modal_frequencies.shape[0] == modal_data_ssi_data.max_model_order
 
 
-# ── SSIDataMC / SSIDataCV synthesis ordering ─────────────────────────────────
+# ── SSIDataMC / SSIDataCV / BRSSICovRef synthesis ordering ───────────────────
 
 ORD_FS, ORD_FREQS, ORD_ZETA = 100, [20., 5., 12.], 0.01
 
@@ -219,6 +219,28 @@ def test_plot_sig_synth_matches_synthesized_blocks(ordering_system):
     # second synthesized block is block 3, i.e. the last of four blocks
     assert fig1.axes[-1].lines[0].get_xdata()[0] == prep.t[prep.total_time_steps - N_b]
     plt.close('all')
+
+
+def test_synthesized_correlations_follow_frequency_sorted_slots(ordering_system):
+    import scipy.linalg
+    from pyOMA.core.SSICovRef import BRSSICovRef
+    (A, C, Q, _, S), _, prep = ordering_system
+    prep.corr_welch(m_lags=60)
+    obj = BRSSICovRef(prep)
+    obj.build_toeplitz_cov(num_block_columns=20)
+    # next-state-output covariance G = A Sigma C^T + S of the known system
+    G = A @ scipy.linalg.solve_discrete_lyapunov(A, Q) @ C.T + S
+    P = np.kron(np.eye(3)[[1, 2, 0]], np.eye(2))
+
+    f = obj.modal_analysis(A, C)[0][:3]
+    np.testing.assert_allclose(f, sorted(ORD_FREQS))
+    corr_enum, delta_enum = obj.synthesize_correlation(A, C, G)
+    corr_sorted, delta_sorted = obj.synthesize_correlation(P @ A @ P.T, C @ P.T, P @ G)
+    np.testing.assert_allclose(delta_enum, delta_sorted, atol=1e-8)
+    np.testing.assert_allclose(corr_enum, corr_sorted, atol=1e-8 * np.abs(corr_sorted).max())
+    # zero-padded spectrum of each per-mode correlation peaks at its slot's frequency
+    spec = np.abs(np.fft.rfft(corr_enum, n=4096, axis=2)).sum(axis=(0, 1))
+    np.testing.assert_allclose(np.fft.rfftfreq(4096, 1 / ORD_FS)[np.argmax(spec, axis=0)], f, atol=0.2)
 
 
 # ── PLSCF ─────────────────────────────────────────────────────────────────────

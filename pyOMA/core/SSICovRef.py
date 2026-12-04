@@ -504,7 +504,7 @@ class BRSSICovRef(ModalBase):
         eigvals, eigvecs_r = np.linalg.eig(A)
         Phi = C.dot(eigvecs_r)
 
-        conj_indices = self.remove_conjugates(eigvals, eigvecs_r, inds_only=True)
+        conj_indices = self.sorted_conj_indices(eigvals, eigvecs_r)
         for i, ind in enumerate(conj_indices):
 
             lambda_i = eigvals[ind]
@@ -530,9 +530,7 @@ class BRSSICovRef(ModalBase):
             mode_shapes[:mode_shape_i.shape[0], i] = mode_shape_i
             eigenvalues[i] = lambda_i
 
-        argsort = np.argsort(modal_frequencies)
-
-        return modal_frequencies[argsort], modal_damping[argsort], mode_shapes[:, argsort], eigenvalues[argsort],
+        return modal_frequencies, modal_damping, mode_shapes, eigenvalues,
 
     def synthesize_correlation(self, A, C, G, validation_blocks=None):
         '''
@@ -597,7 +595,7 @@ class BRSSICovRef(ModalBase):
         # redundant: eigendecomposition is recomputed here for better readability of code
         eigvals, eigvecs_r = np.linalg.eig(A)
         Phi = C.dot(eigvecs_r)
-        conj_indices = self.remove_conjugates(eigvals, eigvecs_r, inds_only=True)
+        conj_indices = self.sorted_conj_indices(eigvals, eigvecs_r)
 
         # Peeters-2000-SystemIdentificationAndDamageDetectionInCivilEngineering Eq. 2.57
         G_m = np.linalg.solve(eigvecs_r, G)

@@ -28,6 +28,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   misspelt) and, for `SSIDataCV`, uses the time axis of the actually
   synthesized validation block (`i_block` indexes the synthesized blocks in
   ascending block order).
+- `BRSSICovRef` / `PogerSSICovRef`: the same ordering defect in
+  `synthesize_correlation()` — synthesized per-mode correlation functions and
+  modal contributions now follow the frequency-sorted modal results. Saved
+  `modal_contributions` from earlier runs are permuted and need regeneration.
+  The shared pole order is exposed as `ModalBase.sorted_conj_indices()`.
 
 ## [1.1.0] - 2026-08-03
 

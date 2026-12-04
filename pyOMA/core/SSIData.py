@@ -423,7 +423,7 @@ class SSIDataMC(ModalBase):
         eigvals, eigvecs_r = np.linalg.eig(A)
         Phi = C.dot(eigvecs_r)
 
-        conj_indices = self._sorted_conj_indices(eigvals, eigvecs_r)
+        conj_indices = self.sorted_conj_indices(eigvals, eigvecs_r)
         for i, ind in enumerate(conj_indices):
 
             lambda_i = eigvals[ind]
@@ -450,12 +450,6 @@ class SSIDataMC(ModalBase):
             eigenvalues[i] = lambda_i
 
         return modal_frequencies, modal_damping, mode_shapes, eigenvalues,
-
-    def _sorted_conj_indices(self, eigvals, eigvecs_r):
-        '''Physical pole indices in ascending frequency, i.e. the slot order of all modal results.'''
-        conj_indices = self.remove_conjugates(eigvals, eigvecs_r, inds_only=True)
-        # |ln(lambda)| is proportional to the (undamped) modal frequency
-        return [conj_indices[i] for i in np.argsort(np.abs(np.log(eigvals[conj_indices])), kind='stable')]
 
     @staticmethod
     def _solve_kalman_gain(CPCR, APCS):
@@ -544,7 +538,7 @@ class SSIDataMC(ModalBase):
         K = self._solve_kalman_gain(CPCR, APCS)
 
         eigvals, eigvecs_r = np.linalg.eig(A)
-        conj_indices = self._sorted_conj_indices(eigvals, eigvecs_r)
+        conj_indices = self.sorted_conj_indices(eigvals, eigvecs_r)
 
         A_0 = np.diag(eigvals)
         C_0 = C @ eigvecs_r
@@ -1090,7 +1084,7 @@ class SSIDataCV(SSIDataMC):
         K = self._solve_kalman_gain(CPCR, APCS)
 
         eigvals, eigvecs_r = np.linalg.eig(A)
-        conj_indices = self._sorted_conj_indices(eigvals, eigvecs_r)
+        conj_indices = self.sorted_conj_indices(eigvals, eigvecs_r)
 
         C_0 = C @ eigvecs_r
         K_0 = np.linalg.solve(eigvecs_r, K)

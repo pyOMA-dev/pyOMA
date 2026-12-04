@@ -155,6 +155,13 @@ class ModalBase(object):
             return eigval, eigvec_l, eigvec_r
 
     @classmethod
+    def sorted_conj_indices(cls, eigval, eigvec_r=None):
+        '''Physical pole indices (see :meth:`remove_conjugates`) in ascending modal frequency.'''
+        conj_indices = cls.remove_conjugates(eigval, eigvec_r, inds_only=True)
+        # |ln(lambda)| is proportional to the (undamped) modal frequency
+        return [conj_indices[i] for i in np.argsort(np.abs(np.log(eigval[conj_indices])), kind='stable')]
+
+    @classmethod
     def init_from_config(cls, conf_file, prep_signals):
         """Initialise a modal analysis object from a text configuration file.
 
