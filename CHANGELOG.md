@@ -33,6 +33,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   modal contributions now follow the frequency-sorted modal results. Saved
   `modal_contributions` from earlier runs are permuted and need regeneration.
   The shared pole order is exposed as `ModalBase.sorted_conj_indices()`.
+- `import pyOMA.core` (and therefore `PlotMSH` / `PlotMSHpv`) no longer imports
+  pyvista/VTK eagerly; pyvista backend availability is detected with
+  `importlib.util.find_spec` instead of importing the packages.
 
 ## [1.1.0] - 2026-08-03
 

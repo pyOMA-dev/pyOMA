@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2015-2026  Simon Marwitz, Volkmar Zabel, Andrei Udrea et al.
+import importlib.util
 import logging
 import os
 import sys
@@ -25,13 +26,12 @@ from .Helpers import calculateMAC, calculateMPC, calculateMPD
 # Optional pyvista backends. PlotMSHpv itself imports no plotting library
 # (pyvista/VTK are only imported lazily on instantiation), so importing the
 # wrapper classes always succeeds regardless of whether the pyOMA[pyvista]
-# extra is installed. Probe pyvista/VTK directly to decide availability.
-try:
-    import pyvista as _pv  # noqa: F401
-    from vtkmodules.vtkFiltersGeneral import vtkWarpVector as _vtk_warp_vector  # noqa: F401
+# extra is installed. Decide availability by locating pyvista/VTK without
+# importing them, which keeps `import pyOMA.core` free of the heavy extra.
+if all(importlib.util.find_spec(name) is not None for name in ('pyvista', 'vtkmodules')):
     from .PlotMSHpv import ModeShapePlotPVQt, ModeShapePlotPVJupyter
     _PYVISTA_BACKENDS = ['ModeShapePlotPVQt', 'ModeShapePlotPVJupyter']
-except ImportError:  # pragma: no cover - exercised only without the extra
+else:  # pragma: no cover - exercised only without the extra
     _PYVISTA_BACKENDS = []
 
 logger = logging.getLogger(__name__)
