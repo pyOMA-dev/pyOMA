@@ -421,8 +421,12 @@ def _setup_stabil_ui(stabil_plot):
             snap_cursor.horizontal_line.set_visible(True)
             snap_cursor.vertical_line.set_visible(True)
 
-    def mode_selector_change(index):
+    def mode_selector_change(index, list_index=None):
         freqs = [f'{f:1.3f}' for f in stabil_calc.get_frequencies()]
+        if not freqs:
+            dd.options = freqs
+            select_mode_values.value = ''
+            return
         if index in stabil_calc.select_modes:
             current = f'{stabil_calc.masked_frequencies[index[0], index[1]]:1.3f}'
         else:
@@ -459,7 +463,7 @@ def _setup_stabil_ui(stabil_plot):
     stabil_calc.add_callback('add_mode', mode_selector_change)
     stabil_calc.add_callback('remove_mode', mode_selector_change)
 
-    dd.observe(handler=lambda change: update_value_view(select_mode_values, frequency=float(change['new'])), names='value', type='change')
+    dd.observe(handler=lambda change: change['new'] is not None and update_value_view(select_mode_values, frequency=float(change['new'])), names='value', type='change')
 
     snap_cursor.add_callback('show_current_info', lambda mode_index: update_value_view(current_mode_values, mode_index=mode_index))
     snap_cursor.add_callback('mode_selected', stabil_plot.toggle_mode)

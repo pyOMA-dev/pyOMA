@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- `StabilGUIWeb`: clicking a pole raised `TypeError` because the add/remove
+  mode callbacks are called with the list index as second argument.
 - `SSIDataMC` / `SSIDataCV`: synthesized modal signals and modal contributions
   were stored in eigenvalue-enumeration order, while modal frequencies,
   damping, mode shapes and eigenvalues are sorted by frequency, so slot `i`
