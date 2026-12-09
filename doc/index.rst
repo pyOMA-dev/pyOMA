@@ -93,7 +93,7 @@ pyOMA covers the full OMA workflow:
 Install
 -------
 
-Requirements: Python ≥ 3.9, NumPy, SciPy, Matplotlib (installed automatically).
+Requirements: Python ≥ 3.10, NumPy, SciPy, Matplotlib (installed automatically).
 
 Install via PyPI
 ~~~~~~~~~~~~~~~~~

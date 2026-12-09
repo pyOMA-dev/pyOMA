@@ -22,14 +22,15 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Physics",
 ]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
@@ -47,25 +48,22 @@ jupyter = [
     "jupyterlab",
 ]
 # Optional pyvista/VTK mode-shape backends (pyOMA.core.PlotMSHpv).
-# Markered on 3.10+ rather than raising requires-python, so the base install
-# keeps supporting Python 3.9.
 pyvista = [
-    "pyvista>=0.48; python_version>='3.10'",
-    "pyvistaqt>=0.12; python_version>='3.10'",
-    "trame>=3.13; python_version>='3.10'",
-    "trame-vtk>=2.11; python_version>='3.10'",
-    "trame-vuetify>=3.2; python_version>='3.10'",
+    "pyvista>=0.48",
+    "pyvistaqt>=0.12",
+    "trame>=3.13",
+    "trame-vtk>=2.11",
+    "trame-vuetify>=3.2",
     # pyvista's trame backends launch their server via nest_asyncio2 when not
     # already inside an await; without it 'client' mode silently degrades to a
     # static image.
-    "nest_asyncio2; python_version>='3.10'",
+    "nest_asyncio2",
 ]
 dev = [
     "pytest>=7",
     "pytest-cov",
     "pytest-qt",
-    "PyQt6; python_version<'3.10'",
-    "PyQt6==6.11.0; python_version>='3.10'",
+    "PyQt6==6.11.0",
     "pre-commit",
 ]
 docs = [

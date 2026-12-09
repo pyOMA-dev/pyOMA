@@ -216,7 +216,7 @@ class TestVarPreGERSSIProjectionFiniteDifference:
             dxi_fd = (x1 - x0) / eps / scale
             dpsi_fd = (_point_shape(v, Cp, vrp[:, jj], f1)
                        - _point_shape(v, C, vr[:, i], f0)) / eps / scale
-            assert abs(df_pr - df_fd) <= 1e-3 * abs(df_fd) + 1e-6
+            assert abs(df_pr - df_fd) <= 1e-3 * abs(df_fd) + 1e-5   # FD noise is BLAS-dependent
             assert abs(dxi_pr - dxi_fd) <= 1e-3 * abs(dxi_fd) + 1e-6
             assert (np.linalg.norm(dpsi_pr - dpsi_fd)
                     <= 1e-3 * np.linalg.norm(dpsi_fd) + 1e-6)

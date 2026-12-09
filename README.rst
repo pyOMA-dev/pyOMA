@@ -21,7 +21,7 @@ pyOMA is an open-source toolbox for Operational Modal Analysis (OMA) developed
 by Simon Marwitz, Volkmar Zabel et al. at the Institute of Structural Mechanics (ISM)
 of the Bauhaus-Universität Weimar. Operational Modal Analysis is a methodology for
 the identification of structural modal properties from ambient (output-only)
-vibration measurements. It is written in Python 3.9+.
+vibration measurements. It is written in Python 3.10+.
 
 
  * **Documentation:** https://py-oma.readthedocs.io
@@ -95,7 +95,7 @@ Install
 Requirements
 ============
 
-- Python ≥ 3.9 — https://www.python.org/ or https://www.anaconda.com/download
+- Python ≥ 3.10 — https://www.python.org/ or https://www.anaconda.com/download
 - NumPy, SciPy, Matplotlib (installed automatically)
 
 Optional extras:
