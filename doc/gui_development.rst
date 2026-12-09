@@ -45,7 +45,13 @@ compiled into a Python module under ``pyOMA/GUI/generated/ui_*.py``:
 "DO NOT EDIT" header and are fully determined by their ``.ui`` source.
 ``python scripts/build_ui.py --check`` verifies the two are in sync without
 writing anything; this runs both in CI (``.github/workflows/gui-checks.yml``)
-and as a pre-commit hook.
+and as a pre-commit hook. Install the development dependencies with
+``pip install -e ".[dev]"`` and run ``pre-commit install`` once after cloning.
+With Python 3.10 or later, the development extra pins the PyQt6 generator
+version used by CI; use that environment to regenerate and check the files.
+Python 3.9 remains supported for tests, but cannot run the pinned generator.
+The UI and screenshot checks run on every commit, including commits without
+GUI file changes.
 
 
 The hand-written module pattern

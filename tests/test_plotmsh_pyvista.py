@@ -11,6 +11,7 @@ All rendering happens off-screen.  ``ModeShapePlotPVQt`` uses a plain
 ``QWidget``'s native surface and Qt's ``offscreen`` platform plugin
 provides none, leaving VTK without a GL context.
 """
+import os
 import subprocess
 import sys
 
@@ -763,6 +764,9 @@ class TestBackendContract:
             assert callable(getattr(msh_pv, name))
 
 
+@pytest.mark.skipif(
+    os.environ.get('QT_QPA_PLATFORM') == 'offscreen',
+    reason='QtInteractor requires a native display for rendering')
 class TestModeShapeGUIIntegration:
     """PlotMSHGUI must drive the pyvista backend without matplotlib internals."""
 
@@ -798,6 +802,9 @@ class TestModeShapeGUIIntegration:
         assert gui.mode_shape_plot.show_nodes is True
 
 
+@pytest.mark.skipif(
+    os.environ.get('QT_QPA_PLATFORM') == 'offscreen',
+    reason='QtInteractor requires a native display for rendering')
 class TestQtAnimationWiring:
     """Regressions from driving a real Qt window (see the VNC session notes).
 

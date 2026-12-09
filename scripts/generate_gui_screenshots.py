@@ -232,9 +232,11 @@ def _source_hash(root, patterns=('*.py', '*.ui')):
     depth.
     """
     h = hashlib.sha256()
-    for path in sorted(p for pattern in patterns for p in root.rglob(pattern)):
+    paths = (p for pattern in patterns for p in root.rglob(pattern)
+             if p != root / 'JupyterGUI.py')
+    for path in sorted(paths, key=lambda p: p.relative_to(root).as_posix()):
         h.update(path.relative_to(root).as_posix().encode())
-        h.update(path.read_bytes())
+        h.update(path.read_bytes().replace(b'\r\n', b'\n'))
     return h.hexdigest()
 
 

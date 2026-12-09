@@ -12,7 +12,6 @@ still in sync with their .ui sources, without writing anything::
     python scripts/build_ui.py --check
 """
 import argparse
-import filecmp
 import io
 import sys
 import tempfile
@@ -55,7 +54,7 @@ def compile_ui(ui_file: Path, out_file: Path) -> None:
     with open(ui_file, encoding='utf-8') as f:
         renamed = _RenamedFile(f, ui_file.relative_to(REPO_ROOT).as_posix())
         uic.compileUi(renamed, buf)
-    out_file.write_text(buf.getvalue())
+    out_file.write_text(buf.getvalue(), encoding='utf-8')
 
 
 def main() -> int:
@@ -78,8 +77,9 @@ def main() -> int:
                 committed = GENERATED_DIR / generated_name
                 candidate = Path(tmpdir) / generated_name
                 compile_ui(ui_file, candidate)
-                if not committed.exists() or not filecmp.cmp(
-                        committed, candidate, shallow=False):
+                if (not committed.exists()
+                        or committed.read_text(encoding='utf-8')
+                        != candidate.read_text(encoding='utf-8')):
                     mismatches.append(generated_name)
             if mismatches:
                 print(

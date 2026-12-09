@@ -13,19 +13,19 @@ repos:
         name: build_ui.py --check (Qt Designer .ui files in sync)
         entry: python scripts/build_ui.py --check
         language: system
-        files: ^pyOMA/GUI/(ui|generated)/
+        always_run: true
         pass_filenames: false
 
       - id: gui-tests
         name: pytest-qt GUI smoke tests
         entry: pytest -m gui tests/
         language: system
-        files: ^(pyOMA/GUI/|tests/test_gui\.py)
+        files: ^(pyOMA/GUI/|tests/)
         pass_filenames: false
 
       - id: gui-screenshots-check
         name: generate_gui_screenshots.py --check (doc screenshots in sync)
         entry: python scripts/generate_gui_screenshots.py --check
         language: system
-        files: ^pyOMA/GUI/
+        always_run: true
         pass_filenames: false

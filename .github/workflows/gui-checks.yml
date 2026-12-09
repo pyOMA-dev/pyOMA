@@ -5,10 +5,22 @@ on:
     paths:
       - "pyOMA/GUI/**"
       - "tests/**"
+      - "scripts/build_ui.py"
+      - "scripts/generate_gui_screenshots.py"
+      - "doc/_static/gui/**"
+      - "pyproject.toml"
+      - ".pre-commit-config.yaml"
+      - ".github/workflows/gui-checks.yml"
   pull_request:
     paths:
       - "pyOMA/GUI/**"
       - "tests/**"
+      - "scripts/build_ui.py"
+      - "scripts/generate_gui_screenshots.py"
+      - "doc/_static/gui/**"
+      - "pyproject.toml"
+      - ".pre-commit-config.yaml"
+      - ".github/workflows/gui-checks.yml"
 
 jobs:
   gui-checks:
