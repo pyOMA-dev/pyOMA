@@ -290,6 +290,33 @@ class TestOffScreenWidget:
 class TestGuiFacingRegressions:
     """Fixes for issues found driving the Qt backend through PlotMSHGUI."""
 
+    def test_empty_geometry_can_be_edited_and_cleared(self):
+        geo = GeometryProcessor()
+        plot = ModeShapePlotPVQt(geometry_data=geo, off_screen=True)
+        try:
+            plot.redraw_geometry()
+            assert 'nodes' not in plot.actors
+
+            geo.add_node('1', [1.0, 2.0, 3.0])
+            plot.redraw_geometry()
+            assert plot.meshes['nodes'].n_points == 1
+            assert 'nodes' in plot.actors
+            np.testing.assert_allclose(plot.warped_points('nodes'), [[1, 2, 3]])
+
+            geo.take_node('1')
+            plot.redraw_geometry()
+            assert 'nodes' not in plot.actors
+        finally:
+            plot.close()
+
+    def test_empty_geometry_in_notebook_backend(self):
+        plot = ModeShapePlotPVJupyter(GeometryProcessor(), off_screen=True)
+        try:
+            assert plot.frames.shape == (plot.n_frames, 0, 3)
+            plot.show_frame(0)
+        finally:
+            plot.plotter.close()
+
     def test_nodes_render_as_flat_points(self, msh_pv_deformed):
         # render_points_as_spheres uses a point-sprite shader that draws
         # nothing on several Mesa/VTK builds, so the nodes vanished. Flat

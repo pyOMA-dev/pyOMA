@@ -321,6 +321,12 @@ class PyVistaMeshMixin:
         points = self.base_points
         n_nodes = points.shape[0]
 
+        if not n_nodes:
+            self.meshes = {}
+            self.warps = {}
+            self.nd_mesh = pv.PolyData()
+            return
+
         meshes = {}
 
         meshes['beams'] = pv.PolyData(points.copy(), lines=self._line_cells())
@@ -679,8 +685,9 @@ class _PyVistaModeShapeBase(PyVistaMeshMixin, ModeShapeBase):
     def _add_static_overlays(self):
         '''Add the undeformed wireframe, the axis triad, the channel-DOF and
         parent-child arrows, and all text labels (node names, axis, arrows).'''
-        self.actors['nd_lines'] = self.plotter.add_mesh(
-            self.nd_mesh, color='lightgrey', line_width=1, style='wireframe')
+        if self.nd_mesh.n_points:
+            self.actors['nd_lines'] = self.plotter.add_mesh(
+                self.nd_mesh, color='lightgrey', line_width=1, style='wireframe')
 
         for name, arrow in self._axis_arrows().items():
             self.actors[f'axis_{name}'] = self.plotter.add_mesh(
